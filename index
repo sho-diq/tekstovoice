@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{SR} TeksToVoice PRO — Hybrid AI Text-to-Voice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            ink: '#111111',
+            muted: '#525252',
+            mint: '#D6F5F3',
+            sun: '#FFD600',
+            lavender: '#E9D5FF',
+            sky: '#BAE6FD',
+            coral: '#FDA4AF',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFDF7;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #111111;
+    }
+
+    /* Neo-Brutalism Core Primitives */
+    .nb-card {
+      background-color: #FFFFFF;
+      border: 3px solid #111111;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #111111;
+    }
+
+    .nb-mint-box {
+      background-color: #D6F5F3;
+      border: 2.5px solid #111111;
+      border-radius: 12px;
+      box-shadow: 3px 3px 0px #111111;
+    }
+
+    .nb-btn {
+      border: 2.5px solid #111111;
+      border-radius: 12px;
+      box-shadow: 3px 3px 0px #111111;
+      font-weight: 800;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nb-btn:hover:not(:disabled) {
+      filter: brightness(0.97);
+    }
+
+    .nb-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    .nb-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0px #111111;
+    }
+
+    .nb-input {
+      background-color: #FFFFFF;
+      border: 2.5px solid #111111;
+      border-radius: 12px;
+      box-shadow: 3px 3px 0px #111111;
+      color: #111111;
+      font-weight: 600;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .nb-input:focus {
+      outline: none;
+      background-color: #FFFBEB;
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0px #111111;
+    }
+
+    .nb-badge {
+      border: 2px solid #111111;
+      border-radius: 999px;
+      box-shadow: 2px 2px 0px #111111;
+      font-weight: 800;
+    }
+
+    /* Custom Checkbox */
+    .nb-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid #111111;
+      border-radius: 5px;
+      background: #FFFFFF;
+      box-shadow: 2px 2px 0px #111111;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+    }
+    .nb-check:checked {
+      background: #FFD600;
+    }
+    .nb-check:checked::before {
+      content: "✓";
+      font-weight: 900;
+      font-size: 12px;
+      color: #111111;
+      line-height: 1;
+    }
+
+    /* Neo-Brutalism Range Slider */
+    input[type="range"].nb-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #FFFFFF;
+      border: 2.5px solid #111111;
+      border-radius: 999px;
+      box-shadow: 2px 2px 0px #111111;
+    }
+    input[type="range"].nb-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #FFD600;
+      border: 2.5px solid #111111;
+      box-shadow: 2px 2px 0px #111111;
+      cursor: pointer;
+    }
+    input[type="range"].nb-range::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #FFD600;
+      border: 2.5px solid #111111;
+      box-shadow: 2px 2px 0px #111111;
+      cursor: pointer;
+    }
+
+    /* Mobile-Safe Centered Bottom Toast */
+    #toastContainer {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toastBox {
+      pointer-events: auto;
+      border: 3px solid #111111;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #111111;
+      font-weight: 800;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans text-ink antialiased selection:bg-sun selection:text-ink">
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm border-b-[3px] border-ink">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span class="bg-sun text-ink border-[2.5px] border-ink shadow-[3px_3px_0px_#111111] font-mono font-black text-sm sm:text-base px-2.5 py-1 rounded-xl">
+          {SR}
+        </span>
+        <div>
+          <h1 class="font-black text-base sm:text-xl tracking-tight leading-none text-ink flex items-center gap-1.5 flex-wrap">
+            <span>TeksToVoice</span>
+            <span class="bg-mint px-2 py-0.5 rounded-md border-2 border-ink text-xs sm:text-sm font-black">PRO</span>
+          </h1>
+          <p class="text-[11px] font-bold text-muted mt-0.5 hidden sm:block">
+            Hybrid AI Text-to-Voice, Batch Scene & Voice Mimicry Studio
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          id="engineStatusBtn"
+          onclick="checkLocalEngine(true)"
+          title="Klik untuk cek ulang koneksi Local Engine FastAPI"
+          class="nb-btn bg-mint text-ink px-3 py-1.5 text-xs inline-flex items-center gap-2"
+        >
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-sun border-2 border-ink"></span>
+          <span id="statusText">Mengecek Engine...</span>
+        </button>
+
+        <button
+          onclick="openSettings()"
+          class="nb-btn bg-sun text-ink px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span>API Key & Server</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- LEFT COLUMN: SCRIPT EDITOR, BATCH SCENES, VOICE MIMIC & PLAYER (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-6">
+
+      <!-- SCRIPT EDITOR CARD -->
+      <div class="nb-card p-5">
+        <!-- 3 Mode Switcher Tabs -->
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button
+            id="tabNarasi"
+            onclick="switchMode('narasi')"
+            class="nb-btn bg-sun text-ink py-2.5 px-2 text-xs sm:text-sm"
+          >
+            Mode Narasi
+          </button>
+          <button
+            id="tabDialog"
+            onclick="switchMode('dialog')"
+            class="nb-btn bg-white text-muted py-2.5 px-2 text-xs sm:text-sm"
+          >
+            Dialog Multi
+          </button>
+          <button
+            id="tabBatch"
+            onclick="switchMode('batch')"
+            class="nb-btn bg-white text-muted py-2.5 px-2 text-xs sm:text-sm"
+          >
+            Batch Adegan
+          </button>
+        </div>
+
+        <!-- 1. MODE NARASI PANEL -->
+        <div id="narasiPanel">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wide text-ink">Sisipkan Jeda:</span>
+            <button onclick="insertPause('0.5d')" class="nb-btn bg-mint text-ink px-2.5 py-1 text-xs">+ 0.5d</button>
+            <button onclick="insertPause('1d')" class="nb-btn bg-mint text-ink px-2.5 py-1 text-xs">+ 1d</button>
+            <button onclick="insertPause('2d')" class="nb-btn bg-mint text-ink px-2.5 py-1 text-xs">+ 2d</button>
+            <button
+              onclick="clearScript()"
+              class="nb-btn bg-coral text-ink ml-auto px-2.5 py-1 text-xs"
+            >
+              Bersihkan
+            </button>
+          </div>
+
+          <textarea
+            id="scriptInput"
+            rows="5"
+            oninput="updateStats()"
+            placeholder="Ketik atau tempel naskah di sini... Gunakan tombol jeda di atas untuk mengatur napas narasi."
+            class="nb-input w-full p-3.5 text-sm leading-relaxed resize-y"
+          >Halo semuanya! [jeda 0.5d] Selamat datang di {SR} TeksToVoice PRO dengan teknologi AI terbaru. [jeda 1d] Kamu bisa mengatur target durasi bicara, memecah naskah per adegan ke file ZIP, memangkas jeda hening otomatis, hingga meniru karakter dari sampel audio referensi!</textarea>
+
+          <!-- Real-Time Stats & Duration Pacing Indicator -->
+          <div class="mt-3 p-3 nb-mint-box flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <span id="charStats" class="text-ink">0 karakter • 0 kata</span>
+            <span id="estDuration" class="text-ink bg-white px-2.5 py-0.5 rounded-full border-2 border-ink">Estimasi: ~0 detik</span>
+          </div>
+        </div>
+
+        <!-- 2. MODE DIALOG MULTI-SPEAKER PANEL -->
+        <div id="dialogPanel" class="hidden">
+          <div id="dialogList" class="space-y-3 mb-3"></div>
+          <button
+            onclick="addDialogBlock()"
+            class="nb-btn bg-mint text-ink px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+          >
+            <span>+ Tambah Blok Pembicara</span>
+          </button>
+          <p class="text-xs font-semibold text-muted mt-3 leading-relaxed">
+            *Gunakan <strong>Google Gemini TTS</strong> untuk multi-speaker native tanpa server, atau aktifkan <strong>Local Engine (Edge-TTS + FFmpeg)</strong> untuk merge tanpa batas.
+          </p>
+        </div>
+
+        <!-- 3. MODE BATCH ADEGAN (AUTO-SPLIT SCENE GENERATOR) PANEL -->
+        <div id="batchPanel" class="hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-black uppercase tracking-wide text-ink">
+              Naskah Multi-Adegan (Pisahkan dengan baris kosong atau [Scene 1])
+            </span>
+            <button onclick="parseBatchScenes(true)" class="nb-btn bg-mint text-ink px-2.5 py-1 text-xs">
+              Deteksi Ulang Adegan
+            </button>
+          </div>
+
+          <textarea
+            id="batchScriptInput"
+            rows="6"
+            oninput="parseBatchScenes(false)"
+            placeholder="Tempel naskah lengkap 1 episode di sini. Pisahkan tiap adegan dengan baris kosong atau tag [Scene 1], [Scene 2], dst."
+            class="nb-input w-full p-3 text-xs sm:text-sm leading-relaxed resize-y"
+          >[Scene 1]
+Pernah kepikiran gimana caranya bikin suara narasi kelas studio tanpa harus punya mikrofon mahal?
+
+[Scene 2]
+Dengan {SR} TeksToVoice PRO, naskah panjang bisa langsung dipecah otomatis per adegan dan siap masuk ke timeline video kamu!
+
+[Scene 3]
+Yuk cobain sekarang dan unduh semua file audionya dalam satu paket ZIP yang rapi.</textarea>
+
+          <!-- Detected Scenes List -->
+          <div class="mt-3 p-3.5 nb-mint-box space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="batchSceneCount" class="text-xs font-black text-ink">3 Adegan Terdeteksi</span>
+              <button
+                id="dlBatchZipBtn"
+                onclick="downloadBatchZip()"
+                disabled
+                class="nb-btn bg-sun text-ink px-3 py-1.5 text-xs inline-flex items-center gap-1.5"
+              >
+                <span>Unduh Paket .ZIP (Semua Adegan + .SRT)</span>
+              </button>
+            </div>
+            <div id="batchSceneList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- GEMINI ACTING & STYLE DIRECTION PROMPT -->
+        <div id="actingPromptSection" class="mt-4 pt-4 border-t-[2.5px] border-ink">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label for="stylePromptInput" class="text-xs font-black uppercase tracking-wide text-ink">
+              Gaya Bicara / Preset Narasi Siap Pakai
+            </label>
+            <span class="nb-badge bg-lavender text-ink text-[10px] px-2.5 py-0.5">AI DIRECTION</span>
+          </div>
+
+          <!-- One-Click Narrative Style Presets -->
+          <div class="flex flex-wrap gap-1.5 mb-2.5">
+            <button type="button" onclick="setStylePrompt('Bacakan dengan gaya storytelling santai, hangat, mengalir akrab seperti bercerita langsung kepada sahabat.')" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">Storytelling Santai</button>
+            <button type="button" onclick="setStylePrompt('Bacakan dengan intonasi edukasi dan tutorial yang jelas, terstruktur, sabar, dan mudah dipahami pemula.')" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">Edukasi / Tutorial</button>
+            <button type="button" onclick="setStylePrompt('Bacakan dengan nada hook konten pendek yang memikat di 3 detik pertama, tegas, cepat, dan bikin penasaran.')" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">Hook Konten Pendek</button>
+            <button type="button" onclick="setStylePrompt('Bacakan dengan suara berat, berwibawa, jernih, dan dramatis ala narator film dokumenter profesional.')" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">Narator Dokumenter</button>
+            <button type="button" onclick="setStylePrompt('Bacakan dengan nada promo dan iklan yang sangat energik, antusias, ceria, dan persuasif.')" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">Promo / Iklan Enerjik</button>
+          </div>
+
+          <input
+            type="text"
+            id="stylePromptInput"
+            placeholder="Contoh: Bacakan dengan nada ramah, ekspresif, dan artikulasi bahasa Indonesia yang natural..."
+            class="nb-input w-full px-3 py-2.5 text-xs sm:text-sm"
+          />
+        </div>
+
+        <!-- GENERATE ACTION BAR -->
+        <div class="mt-5 pt-4 border-t-[2.5px] border-ink space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="generateBtn"
+              onclick="generateVoice()"
+              class="nb-btn bg-sun text-ink px-5 py-3 text-sm inline-flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+              <span id="generateBtnText">Generate Suara</span>
+            </button>
+
+            <button
+              id="stopWebSpeechBtn"
+              onclick="stopWebSpeech()"
+              class="hidden nb-btn bg-coral text-ink px-4 py-3 text-sm inline-flex items-center gap-1.5"
+            >
+              <span>Stop Suara</span>
+            </button>
+
+            <div class="ml-auto flex items-center gap-2">
+              <select
+                id="outputFormat"
+                class="nb-input px-3 py-2.5 text-xs font-extrabold"
+              >
+                <option value="wav">Format WAV (Studio)</option>
+                <option value="mp3">Format MP3</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Auto-Trim Silence Toggle -->
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-extrabold text-ink">
+            <input type="checkbox" id="autoTrimCheckbox" class="nb-check" checked />
+            <span>Auto-Trim Jeda Hening (Silence Remover otomatis setelah generate)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- UPLOAD REFERENCE VOICE MIMICRY CARD -->
+      <div class="nb-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-black text-ink flex items-center gap-2">
+            <span class="bg-lavender px-2 py-0.5 rounded-md border-2 border-ink text-xs">CLONE / MIMIC</span>
+            <span>Upload Suara Referensi untuk Ditiru</span>
+          </h2>
+        </div>
+
+        <p class="text-xs font-semibold text-muted mb-3 leading-relaxed">
+          Unggah sampel rekaman suara (.MP3, .WAV, .M4A, .OGG). AI Gemini (<code class="font-mono text-ink">gemini-3.5-flash-lite</code>) akan menganalisis karakter vokal, tempo, nada, dan gaya bicaranya untuk ditiru otomatis.
+        </p>
+
+        <!-- Dropzone / File Picker -->
+        <div
+          id="refDropZone"
+          onclick="document.getElementById('refAudioInput').click()"
+          class="border-[2.5px] border-dashed border-ink rounded-xl bg-mint/60 hover:bg-mint p-4 text-center cursor-pointer transition"
+        >
+          <input
+            type="file"
+            id="refAudioInput"
+            accept="audio/*"
+            class="hidden"
+            onchange="handleRefFileSelect(event)"
+          />
+          <p class="text-xs sm:text-sm font-extrabold text-ink" id="refFileLabel">
+            Klik atau seret file audio referensi ke sini (Maks. 15MB)
+          </p>
+          <p class="text-[11px] font-semibold text-muted mt-1">
+            Mendukung format .MP3, .WAV, .M4A, .OGG
+          </p>
+        </div>
+
+        <!-- Reference Preview & Analyze Bar -->
+        <div id="refPreviewBox" class="hidden mt-3.5 p-3.5 nb-mint-box space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="refFileName" class="text-xs font-extrabold text-ink truncate max-w-[220px]">sample.mp3</span>
+            <button onclick="clearReferenceAudio()" class="nb-btn bg-coral text-ink px-2.5 py-1 text-[11px]">Hapus Sampel</button>
+          </div>
+
+          <audio id="refAudioPlayer" controls class="w-full h-9 rounded-lg border-2 border-ink bg-white"></audio>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="analyzeRefBtn"
+              onclick="analyzeReferenceVoice()"
+              class="nb-btn bg-sun text-ink px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+            >
+              <span>Analisa & Tiru Karakter Suara (AI)</span>
+            </button>
+
+            <button
+              id="cloneElevenBtn"
+              onclick="cloneToElevenLabs()"
+              class="nb-btn bg-white text-ink px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+              title="Membutuhkan ElevenLabs API Key"
+            >
+              <span>Kirim ke ElevenLabs Instant Clone</span>
+            </button>
+          </div>
+
+          <!-- Extracted Vocal Profile Result -->
+          <div id="refAnalysisResult" class="hidden p-3 rounded-xl bg-white border-2 border-ink text-xs space-y-1">
+            <div class="font-black text-ink">Hasil Analisis Karakter Vokal:</div>
+            <p id="refAnalysisSummary" class="font-semibold text-muted leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIO WAVEFORM PLAYER & PRODUCTION EXPORT CARD -->
+      <div class="nb-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <h2 class="text-sm sm:text-base font-black text-ink flex items-center gap-2">
+            <span class="w-3 h-3 rounded-sm bg-sun border-2 border-ink inline-block"></span>
+            <span>Studio Waveform Player & Ekspor</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="trimSilenceBtn"
+              onclick="trimCurrentAudioSilence()"
+              disabled
+              class="nb-btn bg-lavender text-ink px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              title="Potong jeda hening di awal, akhir, dan tengah audio"
+            >
+              <span>Rapikan Jeda Hening</span>
+            </button>
+            <button
+              id="dlAudioBtn"
+              onclick="downloadAudio()"
+              disabled
+              class="nb-btn bg-sun text-ink px-3 py-1.5 text-xs inline-flex items-center gap-1"
+            >
+              <span>Unduh Audio</span>
+            </button>
+            <button
+              id="dlSrtBtn"
+              onclick="downloadSrt()"
+              disabled
+              class="nb-btn bg-mint text-ink px-3 py-1.5 text-xs inline-flex items-center gap-1"
+            >
+              <span>.SRT</span>
+            </button>
+            <button
+              id="dlProdPackBtn"
+              onclick="downloadProductionPackage()"
+              disabled
+              class="nb-btn bg-white text-ink px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              title="Unduh paket ZIP berisi Audio + Subtitle .SRT + Naskah & Timing"
+            >
+              <span>Paket Produksi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nb-mint-box p-3.5">
+          <div id="waveWrapper" class="w-full h-20 rounded-xl bg-white border-[2.5px] border-ink overflow-hidden mb-3 cursor-pointer relative">
+            <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button
+                id="playPauseBtn"
+                onclick="togglePlay()"
+                disabled
+                class="nb-btn bg-sun text-ink px-4 py-1.5 text-xs"
+              >
+                Play
+              </button>
+              <button
+                onclick="seekOffset(-5)"
+                class="nb-btn bg-white text-ink px-2.5 py-1.5 text-xs"
+              >
+                -5d
+              </button>
+              <button
+                onclick="seekOffset(5)"
+                class="nb-btn bg-white text-ink px-2.5 py-1.5 text-xs"
+              >
+                +5d
+              </button>
+            </div>
+            <span id="timecode" class="font-mono text-xs font-extrabold bg-white px-2.5 py-1 rounded-lg border-2 border-ink text-ink">
+              00:00 / 00:00
+            </span>
+          </div>
+          <audio id="audioEl" class="hidden"></audio>
+        </div>
+
+        <!-- Subtitle (.SRT) Preview -->
+        <div id="srtSection" class="hidden mt-4">
+          <label class="block text-xs font-black uppercase tracking-wide text-ink mb-1.5">Preview Subtitle (.SRT)</label>
+          <pre id="srtPreview" class="font-mono text-xs leading-relaxed p-3 rounded-xl bg-cream border-[2.5px] border-ink max-h-44 overflow-y-auto whitespace-pre-wrap text-ink"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: ENGINE, DURATION AUTO-FIT, PRONUNCIATION DICT, PRESETS & HISTORY (5 cols) -->
+    <aside class="lg:col-span-5 flex flex-col gap-6">
+
+      <!-- ENGINE & CHARACTER SETTINGS CARD -->
+      <div class="nb-card p-5">
+        <h2 class="text-sm sm:text-base font-black text-ink mb-4 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-sm bg-mint border-2 border-ink inline-block"></span>
+          <span>Engine, Karakter & Waktu</span>
+        </h2>
+
+        <!-- Engine Selector -->
+        <div class="mb-3.5">
+          <label for="engineSelect" class="block text-xs font-extrabold uppercase tracking-wide text-ink mb-1.5">
+            Engine Suara
+          </label>
+          <select
+            id="engineSelect"
+            onchange="onEngineChange(true)"
+            class="nb-input w-full px-3 py-2.5 text-xs sm:text-sm"
+          >
+            <option value="gemini">Google AI Studio (Gemini TTS • Studio AI)</option>
+            <option value="webspeech">Web Speech API (Gratis • Offline / Preview)</option>
+            <option value="edge">Edge-TTS (Gratis Pro • Local Engine FastAPI)</option>
+            <option value="elevenlabs">ElevenLabs (Studio API • BYOK)</option>
+            <option value="openai">OpenAI TTS (Studio API • BYOK)</option>
+          </select>
+        </div>
+
+        <!-- GEMINI MODEL SELECTOR -->
+        <div id="geminiModelWrap" class="mb-3.5">
+          <label for="geminiModelSelect" class="block text-xs font-extrabold uppercase tracking-wide text-ink mb-1.5">
+            Model Gemini TTS
+          </label>
+          <select
+            id="geminiModelSelect"
+            class="nb-input w-full px-3 py-2 text-xs sm:text-sm"
+          >
+            <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (Studio Ekspresif Terbaru)</option>
+            <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Cepat & Hemat Kuota)</option>
+            <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (Preview Klasik)</option>
+          </select>
+        </div>
+
+        <!-- CHARACTER VOICE SELECTOR -->
+        <div id="voiceSelectWrap" class="mb-4">
+          <label for="voiceSelect" class="block text-xs font-extrabold uppercase tracking-wide text-ink mb-1.5">
+            Karakter Suara (30 Karakter AI)
+          </label>
+          <select
+            id="voiceSelect"
+            class="nb-input w-full px-3 py-2.5 text-xs sm:text-sm"
+          ></select>
+        </div>
+
+        <!-- ELEVENLABS SPECIFIC PANEL -->
+        <div id="elevenExtras" class="hidden space-y-3 mb-4 p-3.5 nb-mint-box">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="elVoiceId" class="block text-xs font-extrabold text-ink mb-1">Voice ID ElevenLabs</label>
+              <input
+                type="text"
+                id="elVoiceId"
+                value="pNInz6obpgDQGcFmaJgB"
+                placeholder="Masukkan Voice ID"
+                class="nb-input w-full px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div>
+              <label for="elModel" class="block text-xs font-extrabold text-ink mb-1">Model</label>
+              <select id="elModel" class="nb-input w-full px-2.5 py-1.5 text-xs">
+                <option value="eleven_multilingual_v2">Multilingual v2</option>
+                <option value="eleven_flash_v2_5">Flash v2.5 (Cepat)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-extrabold mb-1">
+              <span>Stability</span>
+              <span id="elStabVal" class="font-mono">0.50</span>
+            </div>
+            <input type="range" id="elStability" min="0" max="1" step="0.05" value="0.5" oninput="document.getElementById('elStabVal').textContent=parseFloat(this.value).toFixed(2)" class="nb-range" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-extrabold mb-1">
+              <span>Similarity Boost</span>
+              <span id="elSimVal" class="font-mono">0.75</span>
+            </div>
+            <input type="range" id="elSimilarity" min="0" max="1" step="0.05" value="0.75" oninput="document.getElementById('elSimVal').textContent=parseFloat(this.value).toFixed(2)" class="nb-range" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-extrabold mb-1">
+              <span>Style Exaggeration</span>
+              <span id="elStyleVal" class="font-mono">0.00</span>
+            </div>
+            <input type="range" id="elStyle" min="0" max="1" step="0.05" value="0" oninput="document.getElementById('elStyleVal').textContent=parseFloat(this.value).toFixed(2)" class="nb-range" />
+          </div>
+        </div>
+
+        <!-- TARGET DURATION / AUTO-PACING + AI AUTO-FIT SCRIPT -->
+        <div class="mb-4 p-3.5 nb-mint-box space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="targetDurationInput" class="text-xs font-black uppercase tracking-wide text-ink">
+              Target Durasi / Waktu (Detik)
+            </label>
+            <span class="nb-badge bg-sun text-ink text-[10px] px-2 py-0.5">AUTO-PACING</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setTargetDuration(0)" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">Auto</button>
+            <button type="button" onclick="setTargetDuration(15)" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">15d</button>
+            <button type="button" onclick="setTargetDuration(30)" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">30d</button>
+            <button type="button" onclick="setTargetDuration(60)" class="nb-btn bg-white hover:bg-sun text-ink px-2.5 py-1 text-[11px]">60d</button>
+            <input
+              type="number"
+              id="targetDurationInput"
+              min="0"
+              max="600"
+              value="0"
+              oninput="updateStats()"
+              placeholder="Detik"
+              class="nb-input w-20 px-2.5 py-1 text-xs ml-auto"
+            />
+          </div>
+
+          <p id="pacingAdvice" class="text-[11px] font-bold text-ink leading-snug">
+            Mode Auto: Tempo bicara alami sesuai naskah.
+          </p>
+
+          <button
+            id="autoFitScriptBtn"
+            onclick="aiAutoFitScript()"
+            class="nb-btn bg-sun text-ink w-full py-2 px-3 text-xs inline-flex items-center justify-center gap-1.5"
+          >
+            <span>AI Sesuaikan Naskah ke Target Durasi</span>
+          </button>
+        </div>
+
+        <!-- STANDARD SPEED / PITCH / VOLUME SLIDERS -->
+        <div class="space-y-3.5">
+          <div>
+            <div class="flex justify-between text-xs font-extrabold mb-1.5">
+              <span>Kecepatan (Speed)</span>
+              <span id="speedVal" class="font-mono bg-mint px-2 py-0.5 rounded border border-ink">1.00x</span>
+            </div>
+            <input
+              type="range"
+              id="speedSlider"
+              min="0.5"
+              max="2.0"
+              step="0.05"
+              value="1.0"
+              oninput="document.getElementById('speedVal').textContent=parseFloat(this.value).toFixed(2)+'x'; updateStats();"
+              class="nb-range"
+            />
+          </div>
+
+          <div id="pitchWrap">
+            <div class="flex justify-between text-xs font-extrabold mb-1.5">
+              <span>Nada (Pitch)</span>
+              <span id="pitchVal" class="font-mono bg-mint px-2 py-0.5 rounded border border-ink">0 Hz</span>
+            </div>
+            <input
+              type="range"
+              id="pitchSlider"
+              min="-20"
+              max="20"
+              step="1"
+              value="0"
+              oninput="document.getElementById('pitchVal').textContent=(this.value>0?'+':'')+this.value+' Hz'"
+              class="nb-range"
+            />
+          </div>
+
+          <div id="volumeWrap">
+            <div class="flex justify-between text-xs font-extrabold mb-1.5">
+              <span>Volume</span>
+              <span id="volVal" class="font-mono bg-mint px-2 py-0.5 rounded border border-ink">100%</span>
+            </div>
+            <input
+              type="range"
+              id="volSlider"
+              min="50"
+              max="150"
+              step="5"
+              value="100"
+              oninput="document.getElementById('volVal').textContent=this.value+'%'"
+              class="nb-range"
+            />
+          </div>
+        </div>
+
+        <!-- PRESETS SECTION -->
+        <div class="mt-5 pt-4 border-t-[2.5px] border-ink">
+          <label class="block text-xs font-extrabold uppercase tracking-wide text-ink mb-2">Preset Setelan Suara</label>
+          <div class="flex items-center gap-2">
+            <select
+              id="presetSelect"
+              onchange="applyPreset()"
+              class="nb-input flex-1 px-2.5 py-2 text-xs"
+            ></select>
+            <button
+              onclick="togglePresetInput()"
+              class="nb-btn bg-sun text-ink px-3 py-2 text-xs"
+            >
+              Simpan
+            </button>
+            <button
+              onclick="deletePreset()"
+              class="nb-btn bg-coral text-ink px-2.5 py-2 text-xs"
+            >
+              Hapus
+            </button>
+          </div>
+          <div id="presetSaveBox" class="hidden mt-2.5 flex items-center gap-1.5">
+            <input
+              type="text"
+              id="presetNameInput"
+              placeholder="Nama preset (mis: Narasi Santai)"
+              class="nb-input flex-1 px-2.5 py-1.5 text-xs"
+            />
+            <button onclick="confirmSavePreset()" class="nb-btn bg-mint text-ink px-3 py-1.5 text-xs">OK</button>
+            <button onclick="togglePresetInput(false)" class="nb-btn bg-white text-ink px-2.5 py-1.5 text-xs">Batal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM PRONUNCIATION DICTIONARY CARD -->
+      <div class="nb-card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm sm:text-base font-black text-ink">Kamus Pelafalan Kustom</h2>
+          <span class="nb-badge bg-mint text-ink text-[10px] px-2 py-0.5">AUTO-REPLACE</span>
+        </div>
+        <p class="text-[11px] font-semibold text-muted mb-3">
+          Otomatis mengganti singkatan/istilah sebelum dibaca AI agar pelafalan bahasa Indonesia tidak terpeleset.
+        </p>
+
+        <div class="grid grid-cols-12 gap-1.5 mb-3">
+          <input
+            type="text"
+            id="dictFromInput"
+            placeholder="Kata (mis: BBGTK)"
+            class="nb-input col-span-5 px-2.5 py-1.5 text-xs"
+          />
+          <input
+            type="text"
+            id="dictToInput"
+            placeholder="Bacaan (mis: B B G T K)"
+            class="nb-input col-span-5 px-2.5 py-1.5 text-xs"
+          />
+          <button
+            onclick="addDictEntry()"
+            class="nb-btn bg-sun text-ink col-span-2 py-1.5 text-xs"
+          >
+            +
+          </button>
+        </div>
+
+        <div id="dictList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <!-- SESSION HISTORY CARD -->
+      <div class="nb-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm sm:text-base font-black text-ink">Riwayat Sesi Ini</h2>
+          <button
+            onclick="clearHistory()"
+            class="nb-btn bg-coral text-ink px-2.5 py-1 text-xs"
+          >
+            Reset
+          </button>
+        </div>
+        <div id="historyList" class="space-y-2.5 text-xs font-semibold text-muted">
+          Belum ada audio yang di-generate.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t-[3px] border-ink bg-white py-4 px-4 text-center text-xs font-bold text-ink mt-6">
+    Dibuat oleh
+    <a href="https://instagram.com/sho.diq" target="_blank" rel="noopener noreferrer" class="bg-sun px-2 py-0.5 rounded-md border-2 border-ink font-black hover:bg-mint transition">
+      SHORID {SR}
+    </a>
+    • {SR} TeksToVoice PRO Hybrid Studio
+  </footer>
+
+  <!-- MODAL: API KEY & LOCAL SERVER -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="nb-card w-full max-w-md p-5 bg-cream">
+      <div class="flex items-center justify-between mb-4 pb-2.5 border-b-[2.5px] border-ink">
+        <h3 class="text-base font-black text-ink">Konfigurasi API & Local Server</h3>
+        <button onclick="closeSettings()" class="nb-btn bg-coral text-ink px-3 py-1 text-xs">Tutup</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div class="p-3 nb-mint-box">
+          <div class="flex items-center justify-between mb-1">
+            <label for="cfgGeminiKey" class="text-xs font-black text-ink">Google AI Studio API Key (Gemini TTS)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-extrabold underline text-ink">Dapatkan Key ↗</a>
+          </div>
+          <input
+            type="password"
+            id="cfgGeminiKey"
+            placeholder="AIzaSy..."
+            class="nb-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="cfgElevenKey" class="block text-xs font-extrabold text-ink mb-1">ElevenLabs API Key (Opsional)</label>
+          <input
+            type="password"
+            id="cfgElevenKey"
+            placeholder="sk_..."
+            class="nb-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="cfgOpenAiKey" class="block text-xs font-extrabold text-ink mb-1">OpenAI API Key (Opsional)</label>
+          <input
+            type="password"
+            id="cfgOpenAiKey"
+            placeholder="sk-..."
+            class="nb-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+
+        <div>
+          <label for="cfgServerUrl" class="block text-xs font-extrabold text-ink mb-1">URL Local Engine (Python FastAPI)</label>
+          <input
+            type="text"
+            id="cfgServerUrl"
+            placeholder="http://127.0.0.1:8000"
+            class="nb-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+      </div>
+
+      <p class="text-[11px] font-semibold text-muted mt-3">
+        *Semua API Key disimpan aman secara lokal di browser (<code class="font-mono">localStorage</code>) dan tidak pernah dikirim ke server pihak ketiga.
+      </p>
+
+      <button
+        onclick="saveSettings()"
+        class="nb-btn bg-sun text-ink mt-4 w-full py-2.5 text-sm"
+      >
+        Simpan Konfigurasi
+      </button>
+    </div>
+  </div>
+
+  <!-- FIXED BOTTOM-CENTER TOAST NOTIFICATION -->
+  <div id="toastContainer" class="hidden">
+    <div id="toastBox" class="bg-sun text-ink px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
+      <span id="toastMessage">Notifikasi siap.</span>
+      <button onclick="hideToast()" class="font-black text-xs px-2 py-0.5 bg-white border-2 border-ink rounded-md shrink-0">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & 30 GEMINI PREBUILT VOICES CATALOG
+    // =========================================================================
+    let currentMode = 'narasi';
+    let localEngineOnline = false;
+    let userManuallySelectedEngine = false;
+    let toastTimer = null;
+
+    const geminiVoices = [
+      { id: 'Kore', label: 'Kore — Tegas, Jernih & Profesional (Wanita)' },
+      { id: 'Puck', label: 'Puck — Ceria, Energik & Ekspresif (Pria)' },
+      { id: 'Aoede', label: 'Aoede — Hangat, Lembut & Natural (Wanita)' },
+      { id: 'Charon', label: 'Charon — Berat, Berwibawa & Informatif (Pria)' },
+      { id: 'Fenrir', label: 'Fenrir — Antusias, Dinamis & Kuat (Pria)' },
+      { id: 'Zephyr', label: 'Zephyr — Cerah, Segar & Ramah (Wanita)' },
+      { id: 'Leda', label: 'Leda — Muda, Santai & Modern (Wanita)' },
+      { id: 'Orus', label: 'Orus — Mantap, Meyakinkan & Dewasa (Pria)' },
+      { id: 'Callirrhoe', label: 'Callirrhoe — Mengalir Halus & Tenang (Wanita)' },
+      { id: 'Autonoe', label: 'Autonoe — Terang, Artikulasi Jelas (Wanita)' },
+      { id: 'Enceladus', label: 'Enceladus — Berbisik Lembut & Intim (Pria)' },
+      { id: 'Iapetus', label: 'Iapetus — Jernih, Terstruktur & Narator (Pria)' },
+      { id: 'Umbriel', label: 'Umbriel — Santai, Rileks & Podcast (Pria)' },
+      { id: 'Algieba', label: 'Algieba — Halus, Elegan & Berkelas (Pria)' },
+      { id: 'Despina', label: 'Despina — Lembut, Bersahabat & Ringan (Wanita)' },
+      { id: 'Erinome', label: 'Erinome — Fokus, Jelas & Edukatif (Wanita)' },
+      { id: 'Algenib', label: 'Algenib — Serak Berat & Berkarakter (Pria)' },
+      { id: 'Rasalgethi', label: 'Rasalgethi — Informatif & Dokumenter (Pria)' },
+      { id: 'Laomedeia', label: 'Laomedeia — Lincah, Aktif & Positif (Wanita)' },
+      { id: 'Achernar', label: 'Achernar — Halus, Tenang & Storytelling (Wanita)' },
+      { id: 'Alnilam', label: 'Alnilam — Tegas, Komando & Iklan (Pria)' },
+      { id: 'Schedar', label: 'Schedar — Seimbang, Stabil & Netral (Pria)' },
+      { id: 'Gacrux', label: 'Gacrux — Dewasa, Bijak & Tenang (Wanita)' },
+      { id: 'Pulcherrima', label: 'Pulcherrima — Ekspresif & Dramatis (Wanita)' },
+      { id: 'Achird', label: 'Achird — Ramah, Akrab & Conversational (Pria)' },
+      { id: 'Zubenelgenubi', label: 'Zubenelgenubi — Kasual & Santai (Pria)' },
+      { id: 'Vindemiatrix', label: 'Vindemiatrix — Lembut & Empatik (Wanita)' },
+      { id: 'Sadachbia', label: 'Sadachbia — Hidup, Semangat & Promo (Pria)' },
+      { id: 'Sadaltager', label: 'Sadaltager — Berwawasan & Presentasi (Pria)' },
+      { id: 'Sulafat', label: 'Sulafat — Hangat, Menenangkan & Audiobuku (Wanita)' }
+    ];
+
+    let edgeVoices = [
+      { short_name: 'id-ID-ArdiNeural', name: 'id-ID - Ardi (Pria Natural)' },
+      { short_name: 'id-ID-GadisNeural', name: 'id-ID - Gadis (Wanita Natural)' },
+      { short_name: 'en-US-AndrewNeural', name: 'en-US - Andrew (Pria)' },
+      { short_name: 'en-US-AvaNeural', name: 'en-US - Ava (Wanita)' },
+      { short_name: 'ja-JP-KeitaNeural', name: 'ja-JP - Keita (Pria)' }
+    ];
+
+    const openaiVoices = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'];
+    let webVoices = [];
+
+    let currentAudioBlob = null;
+    let currentAudioUrl = null;
+    let currentExt = 'wav';
+    let currentSrt = '';
+    let currentScriptLabel = '';
+    let waveformPeaks = [];
+    let sessionHistory = [];
+
+    // Batch Scene state
+    let batchScenes = [];
+
+    // Reference audio state
+    let refAudioBase64 = null;
+    let refAudioMime = null;
+    let refAudioFileObj = null;
+
+    let dialogBlocks = [
+      { voice: 'Kore', text: 'Halo! Selamat datang di podcast teknologi {SR} hari ini.', pause_after: 0.5 },
+      { voice: 'Puck', text: 'Halo juga! Seru banget nih, hari ini kita bahas kloning dan akting suara AI.', pause_after: 0.5 }
+    ];
+
+    const audioEl = document.getElementById('audioEl');
+    const canvas = document.getElementById('waveCanvas');
+    const waveWrapper = document.getElementById('waveWrapper');
+    const ctx = canvas.getContext('2d');
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const cfg = getConfig();
+      if (cfg.geminiKey) {
+        document.getElementById('engineSelect').value = 'gemini';
+      } else {
+        document.getElementById('engineSelect').value = 'webspeech';
+      }
+
+      initDefaultDict();
+      renderDictList();
+      updateStats();
+      loadPresets();
+      initWebSpeechVoices();
+      onEngineChange(false);
+      renderDialogBlocks();
+      parseBatchScenes(false);
+      resizeCanvas();
+      checkLocalEngine(false);
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        drawWaveform();
+      });
+
+      // Drag & drop reference audio
+      const dz = document.getElementById('refDropZone');
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.classList.add('bg-sun');
+      });
+      dz.addEventListener('dragleave', () => {
+        dz.classList.remove('bg-sun');
+      });
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('bg-sun');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          processRefFile(e.dataTransfer.files[0]);
+        }
+      });
+    });
+
+    function getConfig() {
+      return {
+        serverUrl: (localStorage.getItem('sr_tv_server_url') || 'http://127.0.0.1:8000').replace(/\/$/, ''),
+        geminiKey: localStorage.getItem('sr_tv_gemini_key') || '',
+        elevenKey: localStorage.getItem('sr_tv_eleven_key') || '',
+        openaiKey: localStorage.getItem('sr_tv_openai_key') || ''
+      };
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION (BOTTOM-CENTER, MOBILE SAFE)
+    // =========================================================================
+    function showToast(msg, type = 'info', duration = 4500) {
+      const container = document.getElementById('toastContainer');
+      const box = document.getElementById('toastBox');
+      const textEl = document.getElementById('toastMessage');
+
+      textEl.textContent = msg;
+      box.classList.remove('bg-sun', 'bg-mint', 'bg-coral');
+
+      if (type === 'error') {
+        box.classList.add('bg-coral');
+      } else if (type === 'success') {
+        box.classList.add('bg-mint');
+      } else {
+        box.classList.add('bg-sun');
+      }
+
+      container.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, duration);
+    }
+
+    function hideToast() {
+      document.getElementById('toastContainer').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // LOCAL ENGINE HEALTH CHECK
+    // =========================================================================
+    async function checkLocalEngine(isManual = false) {
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      const { serverUrl } = getConfig();
+
+      if (isManual) txt.textContent = 'Mengecek...';
+
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 2000);
+        const res = await fetch(`${serverUrl}/health`, { signal: controller.signal });
+        clearTimeout(tid);
+
+        if (!res.ok) throw new Error('Offline');
+        const data = await res.json();
+
+        localEngineOnline = true;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-ink';
+        txt.textContent = data.ffmpeg ? 'Local Engine Aktif' : 'Local (No FFmpeg)';
+
+        fetch(`${serverUrl}/voices`)
+          .then(r => r.json())
+          .then(d => {
+            if (d.voices && d.voices.length) {
+              edgeVoices = d.voices;
+              if (document.getElementById('engineSelect').value === 'edge') {
+                onEngineChange(false);
+                renderDialogBlocks();
+              }
+            }
+          })
+          .catch(() => {});
+      } catch {
+        localEngineOnline = false;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sun border-2 border-ink';
+        txt.textContent = 'Cloud / Standalone';
+      }
+    }
+
+    // =========================================================================
+    // ENGINE & CHARACTER SELECTOR
+    // =========================================================================
+    function initWebSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const load = () => {
+        webVoices = window.speechSynthesis.getVoices();
+        if (document.getElementById('engineSelect').value === 'webspeech') {
+          onEngineChange(false);
+        }
+      };
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function onEngineChange(manual = false) {
+      if (manual) userManuallySelectedEngine = true;
+
+      const engine = document.getElementById('engineSelect').value;
+      const voiceSel = document.getElementById('voiceSelect');
+      const voiceWrap = document.getElementById('voiceSelectWrap');
+      const geminiModelWrap = document.getElementById('geminiModelWrap');
+      const elExtras = document.getElementById('elevenExtras');
+      const pitchWrap = document.getElementById('pitchWrap');
+      const volWrap = document.getElementById('volumeWrap');
+
+      const prevVal = voiceSel.value;
+      voiceSel.innerHTML = '';
+
+      geminiModelWrap.classList.toggle('hidden', engine !== 'gemini');
+      elExtras.classList.toggle('hidden', engine !== 'elevenlabs');
+      voiceWrap.classList.toggle('hidden', engine === 'elevenlabs');
+      pitchWrap.classList.toggle('hidden', engine === 'openai' || engine === 'elevenlabs' || engine === 'gemini');
+      volWrap.classList.toggle('hidden', engine === 'openai' || engine === 'elevenlabs');
+
+      if (engine === 'gemini') {
+        geminiVoices.forEach(v => voiceSel.add(new Option(v.label, v.id)));
+      } else if (engine === 'edge') {
+        edgeVoices.forEach(v => voiceSel.add(new Option(v.name, v.short_name)));
+      } else if (engine === 'openai') {
+        openaiVoices.forEach(v => voiceSel.add(new Option(v.toUpperCase(), v)));
+      } else if (engine === 'webspeech') {
+        const sorted = [...webVoices].sort((a, b) => {
+          const aId = a.lang.toLowerCase().startsWith('id') ? 0 : 1;
+          const bId = b.lang.toLowerCase().startsWith('id') ? 0 : 1;
+          return aId - bId || a.name.localeCompare(b.name);
+        });
+        sorted.forEach(v => voiceSel.add(new Option(`${v.name} (${v.lang})`, v.name)));
+        if (!sorted.length) {
+          voiceSel.add(new Option('Suara Default Browser', ''));
+        }
+      }
+
+      if (prevVal && [...voiceSel.options].some(o => o.value === prevVal)) {
+        voiceSel.value = prevVal;
+      }
+
+      renderDialogBlocks();
+    }
+
+    // =========================================================================
+    // CUSTOM PRONUNCIATION DICTIONARY
+    // =========================================================================
+    function initDefaultDict() {
+      if (!localStorage.getItem('sr_tv_dict')) {
+        const defaults = [
+          { from: '{SR}', to: 'S R' },
+          { from: 'BBGTK', to: 'B B G T K' },
+          { from: 'AI', to: 'e-ai' },
+          { from: 'TTS', to: 'T T S' }
+        ];
+        localStorage.setItem('sr_tv_dict', JSON.stringify(defaults));
+      }
+    }
+
+    function getDictEntries() {
+      try {
+        return JSON.parse(localStorage.getItem('sr_tv_dict') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderDictList() {
+      const wrap = document.getElementById('dictList');
+      const list = getDictEntries();
+      if (!list.length) {
+        wrap.innerHTML = '<div class="text-[11px] font-semibold text-muted">Belum ada aturan pelafalan.</div>';
+        return;
+      }
+      wrap.innerHTML = list
+        .map(
+          (item, idx) => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-cream border-2 border-ink text-xs">
+            <div class="truncate font-bold">
+              <span class="font-mono bg-sun px-1.5 py-0.5 rounded border border-ink">${escapeHtml(item.from)}</span>
+              <span class="mx-1">→</span>
+              <span>${escapeHtml(item.to)}</span>
+            </div>
+            <button onclick="removeDictEntry(${idx})" class="font-black text-xs px-1.5 py-0.5 bg-coral border border-ink rounded">✕</button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function addDictEntry() {
+      const fromVal = document.getElementById('dictFromInput').value.trim();
+      const toVal = document.getElementById('dictToInput').value.trim();
+      if (!fromVal || !toVal) {
+        showToast('Isi kata asli dan cara bacanya terlebih dahulu.', 'error', 2500);
+        return;
+      }
+      const list = getDictEntries();
+      list.unshift({ from: fromVal, to: toVal });
+      localStorage.setItem('sr_tv_dict', JSON.stringify(list));
+      document.getElementById('dictFromInput').value = '';
+      document.getElementById('dictToInput').value = '';
+      renderDictList();
+      showToast(`Aturan "${fromVal}" → "${toVal}" ditambahkan.`, 'success', 2200);
+    }
+
+    function removeDictEntry(idx) {
+      const list = getDictEntries();
+      list.splice(idx, 1);
+      localStorage.setItem('sr_tv_dict', JSON.stringify(list));
+      renderDictList();
+    }
+
+    function applyPronunciationDict(text) {
+      let result = text;
+      const list = getDictEntries();
+      list.forEach(entry => {
+        if (!entry.from) return;
+        const escaped = entry.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // Match whole token or exact symbol like {SR}
+        const pattern = /^[a-zA-Z0-9_]+$/.test(entry.from)
+          ? new RegExp(`\\b${escaped}\\b`, 'g')
+          : new RegExp(escaped, 'g');
+        result = result.replace(pattern, entry.to);
+      });
+      return result;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // MODE SWITCHING, STYLE CHIPS, DURATION PACING & AI AUTO-FIT
+    // =========================================================================
+    function switchMode(mode) {
+      currentMode = mode;
+      const btnText = document.getElementById('generateBtnText');
+
+      ['narasi', 'dialog', 'batch'].forEach(m => {
+        const tab = document.getElementById('tab' + m.charAt(0).toUpperCase() + m.slice(1));
+        const panel = document.getElementById(m + 'Panel');
+        const active = m === mode;
+        tab.className = active
+          ? 'nb-btn bg-sun text-ink py-2.5 px-2 text-xs sm:text-sm'
+          : 'nb-btn bg-white text-muted py-2.5 px-2 text-xs sm:text-sm';
+        panel.classList.toggle('hidden', !active);
+      });
+
+      if (mode === 'batch') {
+        btnText.textContent = 'Generate Semua Adegan';
+        parseBatchScenes(false);
+      } else if (mode === 'dialog') {
+        btnText.textContent = 'Generate Dialog Multi-Speaker';
+      } else {
+        btnText.textContent = 'Generate Suara';
+      }
+    }
+
+    function insertPause(tag) {
+      const ta = document.getElementById('scriptInput');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const insert = ` [jeda ${tag}] `;
+      ta.value = ta.value.substring(0, start) + insert + ta.value.substring(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + insert.length;
+      updateStats();
+    }
+
+    function clearScript() {
+      document.getElementById('scriptInput').value = '';
+      updateStats();
+    }
+
+    function setStylePrompt(text) {
+      document.getElementById('stylePromptInput').value = text;
+      showToast('Preset gaya narasi diterapkan!', 'success', 2000);
+    }
+
+    function setTargetDuration(sec) {
+      document.getElementById('targetDurationInput').value = sec;
+      updateStats();
+    }
+
+    function updateStats() {
+      const text = document.getElementById('scriptInput').value.trim();
+      const chars = text.length;
+      const cleanWords = text.replace(/\[jeda\s+[\d.]+d?\]/gi, '').trim();
+      const words = cleanWords ? cleanWords.split(/\s+/).filter(Boolean).length : 0;
+      const speed = parseFloat(document.getElementById('speedSlider').value) || 1.0;
+
+      const estSec = Math.max(1, Math.round(words / (2.3 * speed)));
+      document.getElementById('charStats').textContent = `${chars} karakter • ${words} kata`;
+      document.getElementById('estDuration').textContent = `Estimasi: ~${words ? estSec : 0} detik`;
+
+      const targetSec = parseInt(document.getElementById('targetDurationInput').value, 10) || 0;
+      const adviceEl = document.getElementById('pacingAdvice');
+
+      if (targetSec <= 0) {
+        adviceEl.textContent = 'Mode Auto: Tempo bicara alami sesuai panjang naskah.';
+      } else if (!words) {
+        adviceEl.textContent = `Target ${targetSec} detik aktif. Ketik naskah untuk melihat saran tempo.`;
+      } else {
+        const idealWords = Math.round(targetSec * 2.3);
+        const ratio = words / idealWords;
+        if (ratio > 1.25) {
+          adviceEl.textContent = `Target ${targetSec}d: Naskah agak padat (${words} kata vs ideal ~${idealWords} kata). Klik tombol AI di bawah agar kalimat dipadatkan otomatis.`;
+        } else if (ratio < 0.7) {
+          adviceEl.textContent = `Target ${targetSec}d: Naskah singkat (${words} kata vs ideal ~${idealWords} kata). Klik tombol AI di bawah agar kalimat diperkaya.`;
+        } else {
+          adviceEl.textContent = `Target ${targetSec}d: Jumlah ${words} kata sudah sangat pas untuk durasi ${targetSec} detik!`;
+        }
+      }
+    }
+
+    async function aiAutoFitScript() {
+      const { geminiKey } = getConfig();
+      const targetSec = parseInt(document.getElementById('targetDurationInput').value, 10) || 0;
+      const currentScript = document.getElementById('scriptInput').value.trim();
+
+      if (targetSec <= 0) {
+        showToast('Pilih atau isi Target Durasi (misal 15d, 30d, atau 60d) terlebih dahulu.', 'error');
+        return;
+      }
+      if (!currentScript) {
+        showToast('Naskah masih kosong.', 'error');
+        return;
+      }
+      if (!geminiKey) {
+        openSettings();
+        showToast('Masukkan Google AI Studio API Key dulu untuk fitur AI Auto-Fit Durasi.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('autoFitScriptBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyesuaikan Naskah dengan AI...';
+
+      const idealWords = Math.max(8, Math.round(targetSec * 2.3));
+      const prompt = `Tulis ulang naskah voice-over bahasa Indonesia berikut agar durasi bacanya pas sekitar ${targetSec} detik (sekitar ${idealWords} kata pada tempo normal).
+Pertahankan inti informasi, gaya bahasa yang natural, dan pertahankan tag [jeda Xd] jika relevan.
+Balas HANYA dengan teks naskah hasil revisi tanpa tanda kutip pembuka/penutup atau penjelasan tambahan:
+
+${currentScript}`;
+
+      try {
+        const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash-lite', 'gemini-2.0-flash'];
+        let revised = null;
+
+        for (const m of models) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (txt) {
+              revised = txt;
+              break;
+            }
+          }
+        }
+
+        if (!revised) {
+          throw new Error('Gagal menyesuaikan naskah via Gemini API. Periksa API Key atau kuota.');
+        }
+
+        document.getElementById('scriptInput').value = revised;
+        updateStats();
+        showToast(`Naskah berhasil disesuaikan untuk target durasi ${targetSec} detik!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'AI Sesuaikan Naskah ke Target Durasi';
+      }
+    }
+
+    // =========================================================================
+    // DIALOG MULTI-SPEAKER BLOCKS
+    // =========================================================================
+    function renderDialogBlocks() {
+      const wrap = document.getElementById('dialogList');
+      const engine = document.getElementById('engineSelect').value;
+      const useGeminiList = engine !== 'edge';
+
+      wrap.innerHTML = '';
+      dialogBlocks.forEach((blk, idx) => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 nb-mint-box';
+
+        const opts = useGeminiList
+          ? geminiVoices.map(v => `<option value="${v.id}" ${v.id === blk.voice ? 'selected' : ''}>${v.label}</option>`).join('')
+          : edgeVoices.map(v => `<option value="${v.short_name}" ${v.short_name === blk.voice ? 'selected' : ''}>${v.name}</option>`).join('');
+
+        div.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="nb-badge bg-sun text-ink text-[10px] px-2 py-0.5">Pembicara ${idx + 1}</span>
+            <select onchange="dialogBlocks[${idx}].voice=this.value" class="nb-input flex-1 min-w-[160px] px-2.5 py-1.5 text-xs">
+              ${opts}
+            </select>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-ink">Jeda (d):</span>
+              <input type="number" step="0.1" min="0" max="5" value="${blk.pause_after}" onchange="dialogBlocks[${idx}].pause_after=parseFloat(this.value)||0" class="nb-input w-16 px-2 py-1 text-xs" />
+              <button onclick="removeDialogBlock(${idx})" class="nb-btn bg-coral text-ink px-2.5 py-1 text-xs">Hapus</button>
+            </div>
+          </div>
+          <textarea rows="2" placeholder="Dialog pembicara #${idx + 1}..." oninput="dialogBlocks[${idx}].text=this.value" class="nb-input w-full p-2.5 text-xs leading-relaxed">${blk.text}</textarea>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function addDialogBlock() {
+      const engine = document.getElementById('engineSelect').value;
+      const defaultVoice = engine === 'edge'
+        ? (edgeVoices[0]?.short_name || 'id-ID-ArdiNeural')
+        : (dialogBlocks.length % 2 === 0 ? 'Kore' : 'Puck');
+
+      dialogBlocks.push({
+        voice: defaultVoice,
+        text: '',
+        pause_after: 0.5
+      });
+      renderDialogBlocks();
+    }
+
+    function removeDialogBlock(idx) {
+      if (dialogBlocks.length <= 1) return;
+      dialogBlocks.splice(idx, 1);
+      renderDialogBlocks();
+    }
+
+    // =========================================================================
+    // BATCH SCENE GENERATOR (AUTO-SPLIT & CLIENT-SIDE ZIP)
+    // =========================================================================
+    function parseBatchScenes(notify = false) {
+      const raw = document.getElementById('batchScriptInput').value.trim();
+      if (!raw) {
+        batchScenes = [];
+        renderBatchScenes();
+        return;
+      }
+
+      // Split by [Scene X], --- delimiter, or double newlines
+      let parts = [];
+      if (/\[scene\s*\d*\]/i.test(raw)) {
+        parts = raw.split(/\[scene\s*\d*\]/i).map(s => s.trim()).filter(Boolean);
+      } else if (/^---$/m.test(raw)) {
+        parts = raw.split(/^---$/m).map(s => s.trim()).filter(Boolean);
+      } else {
+        parts = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      }
+
+      // Preserve already generated blobs if text unchanged
+      batchScenes = parts.map((txt, idx) => {
+        const prev = batchScenes[idx];
+        if (prev && prev.text === txt) return prev;
+        return {
+          index: idx + 1,
+          filename: `scene_${String(idx + 1).padStart(2, '0')}.wav`,
+          text: txt,
+          blob: null,
+          duration: 0,
+          status: 'Siap'
+        };
+      });
+
+      renderBatchScenes();
+      if (notify) {
+        showToast(`${batchScenes.length} adegan berhasil dipetakan!`, 'success', 2200);
+      }
+    }
+
+    function renderBatchScenes() {
+      const countEl = document.getElementById('batchSceneCount');
+      const listEl = document.getElementById('batchSceneList');
+      const zipBtn = document.getElementById('dlBatchZipBtn');
+
+      countEl.textContent = `${batchScenes.length} Adegan Terdeteksi`;
+      const readyCount = batchScenes.filter(s => s.blob).length;
+      zipBtn.disabled = readyCount === 0;
+
+      if (!batchScenes.length) {
+        listEl.innerHTML = '<div class="text-xs font-semibold text-muted">Belum ada adegan terdeteksi.</div>';
+        return;
+      }
+
+      listEl.innerHTML = batchScenes
+        .map(
+          (sc, i) => `
+          <div class="p-2.5 rounded-xl bg-white border-2 border-ink flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="font-mono font-black bg-sun px-1.5 py-0.2 rounded border border-ink text-[10px]">${sc.filename}</span>
+                <span class="text-[10px] font-extrabold ${sc.blob ? 'text-emerald-700' : 'text-muted'}">${sc.status}${sc.duration ? ` (${sc.duration.toFixed(1)}d)` : ''}</span>
+              </div>
+              <div class="truncate font-semibold text-ink">${escapeHtml(sc.text)}</div>
+            </div>
+            <button
+              onclick="playBatchScene(${i})"
+              ${sc.blob ? '' : 'disabled'}
+              class="nb-btn bg-mint text-ink px-2.5 py-1 text-[11px] shrink-0"
+            >
+              Putar
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function playBatchScene(idx) {
+      const sc = batchScenes[idx];
+      if (!sc || !sc.blob) return;
+      const srt = buildEstimatedSrt(sc.text, sc.duration);
+      await loadBlobAudio(sc.blob, 'wav', srt, sc.filename, 1.0, 0, false);
+    }
+
+    async function downloadBatchZip() {
+      const ready = batchScenes.filter(s => s.blob);
+      if (!ready.length) return;
+
+      const files = [];
+      let combinedSrt = [];
+      let srtIdx = 1;
+      let offset = 0;
+      const manifestLines = [
+        '=== {SR} TeksToVoice PRO — BATCH SCENE EXPORT ===',
+        `Tanggal Export: ${new Date().toLocaleString('id-ID')}`,
+        `Total Adegan: ${ready.length}`,
+        ''
+      ];
+
+      for (const sc of ready) {
+        const ab = await sc.blob.arrayBuffer();
+        files.push({ name: sc.filename, data: new Uint8Array(ab) });
+
+        const dur = sc.duration || 2.0;
+        combinedSrt.push(`${srtIdx}\n${fmtSrtTimestamp(offset)} --> ${fmtSrtTimestamp(offset + dur)}\n${sc.text}\n`);
+        manifestLines.push(`[${sc.filename}] (${fmtSrtTimestamp(offset)} -> ${fmtSrtTimestamp(offset + dur)})`);
+        manifestLines.push(sc.text);
+        manifestLines.push('');
+
+        offset += dur + 0.25;
+        srtIdx++;
+      }
+
+      const enc = new TextEncoder();
+      files.push({ name: 'subtitles_all_scenes.srt', data: enc.encode(combinedSrt.join('\n')) });
+      files.push({ name: 'manifest.txt', data: enc.encode(manifestLines.join('\n')) });
+
+      const zipBlob = buildZipBlob(files);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = `SR_TeksToVoice_Batch_${Date.now()}.zip`;
+      a.click();
+      showToast(`Paket ZIP berisi ${ready.length} file adegan + .SRT berhasil diunduh!`, 'success');
+    }
+
+    // =========================================================================
+    // UPLOAD REFERENCE VOICE & MULTIMODAL AI MIMICRY (gemini-3.5-flash-lite)
+    // =========================================================================
+    function handleRefFileSelect(e) {
+      if (e.target.files && e.target.files[0]) {
+        processRefFile(e.target.files[0]);
+      }
+    }
+
+    function processRefFile(file) {
+      if (!file.type.startsWith('audio/')) {
+        showToast('File harus berupa audio (MP3, WAV, M4A, OGG).', 'error');
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        showToast('Ukuran file maksimal 15MB.', 'error');
+        return;
+      }
+
+      refAudioFileObj = file;
+      refAudioMime = file.type || 'audio/mpeg';
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        refAudioBase64 = dataUrl.split(',')[1];
+
+        document.getElementById('refFileName').textContent = file.name;
+        document.getElementById('refFileLabel').textContent = `Sampel aktif: ${file.name}`;
+        document.getElementById('refAudioPlayer').src = dataUrl;
+        document.getElementById('refPreviewBox').classList.remove('hidden');
+        document.getElementById('refAnalysisResult').classList.add('hidden');
+        showToast('Sampel suara referensi berhasil dimuat!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReferenceAudio() {
+      refAudioBase64 = null;
+      refAudioMime = null;
+      refAudioFileObj = null;
+      document.getElementById('refAudioInput').value = '';
+      document.getElementById('refFileLabel').textContent = 'Klik atau seret file audio referensi ke sini (Maks. 15MB)';
+      document.getElementById('refPreviewBox').classList.add('hidden');
+      document.getElementById('refAnalysisResult').classList.add('hidden');
+    }
+
+    async function analyzeReferenceVoice() {
+      const { geminiKey } = getConfig();
+      if (!refAudioBase64) {
+        showToast('Unggah file audio referensi terlebih dahulu.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('analyzeRefBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menganalisis Karakter Vokal...';
+
+      const applyVocalProfile = (profile, isFallback = false) => {
+        document.getElementById('engineSelect').value = 'gemini';
+        onEngineChange(true);
+
+        if (profile.recommended_gemini_voice) {
+          const vSel = document.getElementById('voiceSelect');
+          if ([...vSel.options].some(o => o.value === profile.recommended_gemini_voice)) {
+            vSel.value = profile.recommended_gemini_voice;
+          }
+        }
+
+        if (profile.recommended_speed) {
+          const spd = Math.min(2.0, Math.max(0.5, parseFloat(profile.recommended_speed) || 1.0));
+          document.getElementById('speedSlider').value = spd;
+          document.getElementById('speedVal').textContent = spd.toFixed(2) + 'x';
+        }
+
+        if (profile.acting_direction) {
+          document.getElementById('stylePromptInput').value = profile.acting_direction;
+        }
+
+        document.getElementById('refAnalysisSummary').textContent =
+          `${profile.summary} (Karakter terpilih: ${profile.recommended_gemini_voice}${isFallback ? ' • Profil Akustik Lokal' : ''})`;
+        document.getElementById('refAnalysisResult').classList.remove('hidden');
+      };
+
+      try {
+        if (!geminiKey) {
+          throw new Error('NO_API_KEY');
+        }
+
+        const prompt = `Analisis sampel suara ini secara mendetail untuk kebutuhan Text-to-Speech voice mimicry.
+Pilih satu karakter suara Gemini TTS yang paling mendekati dari daftar ini: Kore, Puck, Aoede, Charon, Fenrir, Zephyr, Leda, Orus, Callirrhoe, Enceladus, Iapetus, Umbriel, Algieba, Despina, Algenib, Rasalgethi, Achernar, Alnilam, Schedar, Gacrux, Pulcherrima, Achird, Sulafat.
+Balas HANYA dalam format JSON valid tanpa markdown dengan struktur:
+{
+  "recommended_gemini_voice": "NamaVoiceDariDaftar",
+  "recommended_speed": 1.0,
+  "acting_direction": "Instruksi gaya bicara bahasa Indonesia yang sangat spesifik mencakup nada, emosi, ritme, artikulasi, dan karakter suara pembicara di sampel ini",
+  "summary": "Ringkasan singkat 1-2 kalimat tentang profil suara (gender, karakter, tempo, emosi)"
+}`;
+
+        // Use gemini-3.5-flash-lite with automatic fallback to gemini-3.8-flash-lite
+        const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash-lite'];
+        let parsed = null;
+        let lastErr = '';
+
+        for (const modelName of candidateModels) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [
+                      { text: prompt },
+                      { inlineData: { mimeType: refAudioMime, data: refAudioBase64 } }
+                    ]
+                  }
+                ],
+                generationConfig: {
+                  responseMimeType: 'application/json'
+                }
+              })
+            }
+          );
+
+          const data = await res.json();
+          if (res.ok) {
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            const cleanedJson = rawText.replace(/```json|```/gi, '').trim();
+            parsed = JSON.parse(cleanedJson);
+            break;
+          } else {
+            lastErr = data.error?.message || `HTTP ${res.status}`;
+          }
+        }
+
+        if (!parsed) {
+          throw new Error(lastErr || 'Model analisis tidak merespons.');
+        }
+
+        applyVocalProfile(parsed, false);
+        showToast('Karakter suara referensi berhasil dianalisis & diterapkan!', 'success');
+      } catch (err) {
+        // Acoustic local fallback so workflow never blocks
+        const fallbackProfile = await computeLocalAcousticFallback(refAudioFileObj);
+        applyVocalProfile(fallbackProfile, true);
+        if (err.message === 'NO_API_KEY') {
+          showToast('API Key belum diisi — menerapkan profil akustik lokal otomatis.', 'info', 5000);
+        } else {
+          showToast(`Fallback profil lokal diterapkan (${err.message.slice(0, 75)}...)`, 'info', 5500);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analisa & Tiru Karakter Suara (AI)';
+      }
+    }
+
+    async function computeLocalAcousticFallback(file) {
+      let isHighPitch = false;
+      try {
+        const buf = await file.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        const decoded = await ac.decodeAudioData(buf);
+        const data = decoded.getChannelData(0);
+        // Zero-crossing rate heuristic
+        let crossings = 0;
+        const step = Math.max(1, Math.floor(data.length / 48000));
+        for (let i = step; i < data.length; i += step) {
+          if ((data[i - step] >= 0 && data[i] < 0) || (data[i - step] < 0 && data[i] >= 0)) {
+            crossings++;
+          }
+        }
+        ac.close();
+        isHighPitch = crossings > 2800;
+      } catch {
+        isHighPitch = false;
+      }
+
+      return isHighPitch
+        ? {
+            recommended_gemini_voice: 'Aoede',
+            recommended_speed: 1.0,
+            acting_direction: 'Bacakan dengan suara wanita yang hangat, jernih, artikulasi rapi, dan ritme bicara yang alami serta ekspresif.',
+            summary: 'Karakter vokal cerah & hangat dengan artikulasi jelas.'
+          }
+        : {
+            recommended_gemini_voice: 'Iapetus',
+            recommended_speed: 1.0,
+            acting_direction: 'Bacakan dengan suara pria yang jernih, berwibawa, tenang, dan artikulasi bahasa Indonesia yang natural.',
+            summary: 'Karakter vokal medium-berat dengan tempo stabil dan berwibawa.'
+          };
+    }
+
+    async function cloneToElevenLabs() {
+      const { elevenKey } = getConfig();
+      if (!elevenKey) {
+        openSettings();
+        showToast('Masukkan ElevenLabs API Key terlebih dahulu.', 'error');
+        return;
+      }
+      if (!refAudioFileObj) {
+        showToast('Unggah file audio referensi terlebih dahulu.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('cloneElevenBtn');
+      btn.disabled = true;
+      btn.textContent = 'Mengunggah ke ElevenLabs...';
+
+      try {
+        const fd = new FormData();
+        fd.append('name', `SR_TeksToVoice_Clone_${Date.now()}`);
+        fd.append('description', 'Cloned via {SR} TeksToVoice PRO');
+        fd.append('files', refAudioFileObj);
+
+        const res = await fetch('https://api.elevenlabs.io/v1/voices/add', {
+          method: 'POST',
+          headers: { 'xi-api-key': elevenKey },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail?.message || JSON.stringify(data.detail) || 'Gagal membuat Instant Voice Clone.');
+        }
+
+        document.getElementById('engineSelect').value = 'elevenlabs';
+        onEngineChange(true);
+        document.getElementById('elVoiceId').value = data.voice_id;
+        showToast(`Instant Voice Clone berhasil! Voice ID: ${data.voice_id}`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal melakukan kloning ke ElevenLabs.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim ke ElevenLabs Instant Clone';
+      }
+    }
+
+    // =========================================================================
+    // AUDIO DSP: PCM TO WAV, SILENCE REMOVER & SRT BUILDER
+    // =========================================================================
+    function pcmBase64ToWavBlob(base64Pcm, sampleRate = 24000, numChannels = 1, bitsPerSample = 16) {
+      const binStr = atob(base64Pcm);
+      const pcmLen = binStr.length;
+      const wavBuffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(wavBuffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmLen, true);
+
+      const uint8 = new Uint8Array(wavBuffer, 44);
+      for (let i = 0; i < pcmLen; i++) {
+        uint8[i] = binStr.charCodeAt(i);
+      }
+
+      return new Blob([wavBuffer], { type: 'audio/wav' });
+    }
+
+    function audioBufferToWavBlob(audioBuffer) {
+      const numChannels = 1;
+      const sampleRate = audioBuffer.sampleRate;
+      const samples = audioBuffer.getChannelData(0);
+      const dataLen = samples.length * 2;
+      const buffer = new ArrayBuffer(44 + dataLen);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataLen, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function removeSilenceFromBlob(blob) {
+      try {
+        const ab = await blob.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        const decoded = await ac.decodeAudioData(ab);
+        const sr = decoded.sampleRate;
+        const ch = decoded.getChannelData(0);
+
+        const threshold = 0.012;
+        const winSize = Math.floor(sr * 0.02); // 20ms window
+        const maxPauseSamples = Math.floor(sr * 0.35); // compress pauses > 0.35s
+        const keepEdgeSamples = Math.floor(sr * 0.06);
+
+        // Find first & last non-silent sample
+        let startIdx = 0;
+        while (startIdx < ch.length && Math.abs(ch[startIdx]) < threshold) startIdx++;
+        startIdx = Math.max(0, startIdx - keepEdgeSamples);
+
+        let endIdx = ch.length - 1;
+        while (endIdx > startIdx && Math.abs(ch[endIdx]) < threshold) endIdx--;
+        endIdx = Math.min(ch.length - 1, endIdx + keepEdgeSamples);
+
+        const outChunks = [];
+        let silentRun = 0;
+
+        for (let i = startIdx; i <= endIdx; i += winSize) {
+          const sliceEnd = Math.min(endIdx + 1, i + winSize);
+          let peak = 0;
+          for (let j = i; j < sliceEnd; j++) {
+            const v = Math.abs(ch[j]);
+            if (v > peak) peak = v;
+          }
+
+          if (peak < threshold) {
+            silentRun += (sliceEnd - i);
+            if (silentRun <= maxPauseSamples) {
+              outChunks.push(ch.subarray(i, sliceEnd));
+            }
+          } else {
+            silentRun = 0;
+            outChunks.push(ch.subarray(i, sliceEnd));
+          }
+        }
+
+        const totalLen = outChunks.reduce((acc, c) => acc + c.length, 0);
+        if (totalLen < sr * 0.15) {
+          ac.close();
+          return blob;
+        }
+
+        const outBuf = ac.createBuffer(1, totalLen, sr);
+        const outData = outBuf.getChannelData(0);
+        let pos = 0;
+        for (const c of outChunks) {
+          outData.set(c, pos);
+          pos += c.length;
+        }
+
+        const trimmedBlob = audioBufferToWavBlob(outBuf);
+        ac.close();
+        return trimmedBlob;
+      } catch {
+        return blob;
+      }
+    }
+
+    async function trimCurrentAudioSilence() {
+      if (!currentAudioBlob) return;
+      const btn = document.getElementById('trimSilenceBtn');
+      btn.disabled = true;
+      btn.textContent = 'Memangkas...';
+
+      const trimmed = await removeSilenceFromBlob(currentAudioBlob);
+      const dur = await getBlobAudioDuration(trimmed);
+      const cleanPlain = currentScriptLabel.replace(/\[jeda\s+[\d.]+d?\]/gi, ' ');
+      const newSrt = currentSrt ? buildEstimatedSrt(cleanPlain, dur) : '';
+
+      await loadBlobAudio(trimmed, 'wav', newSrt, currentScriptLabel, 1.0, 0, false);
+      btn.disabled = false;
+      btn.textContent = 'Rapikan Jeda Hening';
+      showToast('Jeda hening berhasil dipangkas & waveform diperbarui!', 'success');
+    }
+
+    function fmtSrtTimestamp(sec) {
+      const ms = Math.round((sec - Math.floor(sec)) * 1000);
+      const total = Math.floor(sec);
+      const hrs = Math.floor(total / 3600);
+      const mins = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+    }
+
+    function buildEstimatedSrt(cleanText, totalDurationSec) {
+      const words = cleanText.split(/\s+/).filter(Boolean);
+      if (!words.length || !totalDurationSec) return '';
+      const chunkSize = 6;
+      const lines = [];
+      let idx = 1;
+      for (let i = 0; i < words.length; i += chunkSize) {
+        const chunk = words.slice(i, i + chunkSize);
+        const start = (i / words.length) * totalDurationSec;
+        const end = (Math.min(words.length, i + chunkSize) / words.length) * totalDurationSec;
+        lines.push(`${idx}\n${fmtSrtTimestamp(start)} --> ${fmtSrtTimestamp(end)}\n${chunk.join(' ')}\n`);
+        idx++;
+      }
+      return lines.join('\n');
+    }
+
+    // =========================================================================
+    // SINGLE GEMINI TTS HELPER
+    // =========================================================================
+    async function synthesizeGeminiSingle(text, voiceName, model, geminiKey, stylePrompt, speed, targetSec) {
+      const processedText = applyPronunciationDict(text);
+      const scriptWithPauses = processedText.replace(/\[jeda\s+([\d.]+)d?\]/gi, ' ... (jeda $1 detik) ... ');
+
+      const instructions = [];
+      if (stylePrompt) instructions.push(`Gaya bicara & akting: ${stylePrompt}`);
+      if (speed !== 1.0) instructions.push(`Kecepatan bicara: ${speed < 1 ? 'lebih lambat dan tenang' : 'lebih cepat dan dinamis'} (${speed}x).`);
+      if (targetSec > 0) instructions.push(`Target durasi bacaan: usahakan selesai dalam waktu sekitar ${targetSec} detik.`);
+
+      const finalPrompt = instructions.length
+        ? `Instruksi penyampaian suara (${instructions.join(' ')}):\n\n"${scriptWithPauses}"`
+        : scriptWithPauses;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: finalPrompt }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
+              }
+            }
+          })
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || 'Gagal memanggil Google Gemini TTS API.');
+      }
+
+      const inlinePart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+      if (!inlinePart?.inlineData?.data) {
+        throw new Error('Respons Gemini tidak mengembalikan data audio.');
+      }
+
+      return pcmBase64ToWavBlob(inlinePart.inlineData.data, 24000);
+    }
+
+    // =========================================================================
+    // MAIN GENERATE VOICE ORCHESTRATOR
+    // =========================================================================
+    async function generateVoice() {
+      const btn = document.getElementById('generateBtn');
+      const btnText = document.getElementById('generateBtnText');
+      const engine = document.getElementById('engineSelect').value;
+      const fmt = document.getElementById('outputFormat').value;
+      const autoTrim = document.getElementById('autoTrimCheckbox').checked;
+      const { serverUrl, geminiKey, elevenKey, openaiKey } = getConfig();
+
+      const speed = parseFloat(document.getElementById('speedSlider').value) || 1.0;
+      const pitch = parseInt(document.getElementById('pitchSlider').value, 10) || 0;
+      const vol = parseInt(document.getElementById('volSlider').value, 10) || 100;
+      const targetSec = parseInt(document.getElementById('targetDurationInput').value, 10) || 0;
+      const stylePrompt = document.getElementById('stylePromptInput').value.trim();
+
+      const edgeRate = `${Math.round((speed - 1) * 100) >= 0 ? '+' : ''}${Math.round((speed - 1) * 100)}%`;
+      const edgePitch = `${pitch >= 0 ? '+' : ''}${pitch}Hz`;
+      const edgeVol = `${vol - 100 >= 0 ? '+' : ''}${vol - 100}%`;
+
+      btn.disabled = true;
+      btnText.textContent = 'Memproses Audio...';
+
+      try {
+        // =====================================================================
+        // A. MODE BATCH ADEGAN (AUTO-SPLIT SCENE GENERATOR)
+        // =====================================================================
+        if (currentMode === 'batch') {
+          parseBatchScenes(false);
+          if (!batchScenes.length) throw new Error('Naskah adegan masih kosong.');
+          if (engine !== 'gemini') {
+            throw new Error('Mode Batch Adegan ke .ZIP menggunakan Google AI Studio (Gemini TTS). Silakan pilih engine Google AI Studio.');
+          }
+          if (!geminiKey) {
+            openSettings();
+            throw new Error('Masukkan Google AI Studio API Key terlebih dahulu.');
+          }
+
+          const model = document.getElementById('geminiModelSelect').value;
+          const voiceName = document.getElementById('voiceSelect').value || 'Kore';
+
+          for (let i = 0; i < batchScenes.length; i++) {
+            btnText.textContent = `Adegan ${i + 1}/${batchScenes.length}...`;
+            batchScenes[i].status = 'Memproses...';
+            renderBatchScenes();
+
+            let blob = await synthesizeGeminiSingle(
+              batchScenes[i].text,
+              voiceName,
+              model,
+              geminiKey,
+              stylePrompt,
+              speed,
+              0
+            );
+
+            if (autoTrim) {
+              blob = await removeSilenceFromBlob(blob);
+            }
+
+            const dur = await getBlobAudioDuration(blob);
+            batchScenes[i].blob = blob;
+            batchScenes[i].duration = dur;
+            batchScenes[i].status = 'Selesai';
+            renderBatchScenes();
+          }
+
+          // Load first scene into main waveform player
+          const first = batchScenes[0];
+          if (first && first.blob) {
+            const srt = buildEstimatedSrt(first.text, first.duration);
+            await loadBlobAudio(first.blob, 'wav', srt, first.filename, 1.0, 0, false);
+          }
+
+          showToast(`Seluruh ${batchScenes.length} adegan selesai! Klik "Unduh Paket .ZIP" untuk mengunduh semuanya.`, 'success', 5500);
+          return;
+        }
+
+        // =====================================================================
+        // B. MODE DIALOG (MULTI-SPEAKER)
+        // =====================================================================
+        if (currentMode === 'dialog') {
+          const validBlocks = dialogBlocks.filter(b => b.text.trim());
+          if (!validBlocks.length) throw new Error('Isi minimal satu blok dialog pembicara.');
+
+          if (engine === 'gemini') {
+            if (!geminiKey) {
+              openSettings();
+              throw new Error('Masukkan Google AI Studio API Key di menu API Key & Server terlebih dahulu.');
+            }
+
+            const model = document.getElementById('geminiModelSelect').value;
+            const speakerMap = new Map();
+            const transcriptLines = [];
+
+            validBlocks.forEach((b, i) => {
+              const spkName = `Pembicara_${i + 1}`;
+              speakerMap.set(spkName, b.voice);
+              const pauseNote = b.pause_after > 0 ? ` [jeda ${b.pause_after} detik]` : '';
+              transcriptLines.push(`${spkName}: ${applyPronunciationDict(b.text.trim())}${pauseNote}`);
+            });
+
+            const speakerVoiceConfigs = Array.from(speakerMap.entries()).map(([speaker, voiceName]) => ({
+              speaker,
+              voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+            }));
+
+            const pacingNote = targetSec > 0 ? ` Usahakan total durasi percakapan mendekati ${targetSec} detik.` : '';
+            const dirNote = stylePrompt ? `Arahan gaya akting: ${stylePrompt}.` : 'Bacakan percakapan berikut secara natural dan ekspresif dalam bahasa Indonesia.';
+            const fullPrompt = `${dirNote}${pacingNote}\n\n${transcriptLines.join('\n')}`;
+
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: fullPrompt }] }],
+                  generationConfig: {
+                    responseModalities: ['AUDIO'],
+                    speechConfig: { multiSpeakerVoiceConfig: { speakerVoiceConfigs } }
+                  }
+                })
+              }
+            );
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error?.message || 'Gagal generate Gemini Multi-Speaker TTS.');
+
+            const inlinePart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!inlinePart?.inlineData?.data) throw new Error('Respons Gemini tidak mengandung data audio.');
+
+            let wavBlob = pcmBase64ToWavBlob(inlinePart.inlineData.data, 24000);
+            if (autoTrim) wavBlob = await removeSilenceFromBlob(wavBlob);
+
+            const durSec = await getBlobAudioDuration(wavBlob);
+            const srt = buildEstimatedSrt(validBlocks.map(b => b.text).join(' '), durSec);
+            await loadBlobAudio(wavBlob, 'wav', srt, 'Dialog Multi-Speaker (Gemini)', speed, targetSec, false);
+            showToast('Berhasil generate Dialog Multi-Speaker dengan Gemini TTS!', 'success');
+            return;
+          }
+
+          if (!localEngineOnline) {
+            throw new Error('Pilih engine Google Gemini TTS untuk multi-speaker tanpa server, atau nyalakan Local Engine (server.py).');
+          }
+
+          const res = await fetch(`${serverUrl}/tts/merge`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              output_format: fmt,
+              blocks: validBlocks.map(b => ({
+                text: applyPronunciationDict(b.text),
+                voice: b.voice,
+                rate: edgeRate,
+                pitch: edgePitch,
+                volume: edgeVol,
+                pause_after: b.pause_after
+              }))
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Gagal menggabungkan dialog.');
+          await loadBase64Audio(data.audio_base64, data.mime, fmt, data.srt, 'Dialog Multi-Speaker (Edge-TTS)', autoTrim);
+          showToast('Berhasil menggabungkan audio Multi-Speaker + Subtitle .SRT!', 'success');
+          return;
+        }
+
+        // =====================================================================
+        // C. MODE NARASI TUNGGAL
+        // =====================================================================
+        const rawText = document.getElementById('scriptInput').value.trim();
+        if (!rawText) throw new Error('Naskah masih kosong. Silakan ketik teks terlebih dahulu.');
+
+        // 1. GOOGLE AI STUDIO (GEMINI TTS)
+        if (engine === 'gemini') {
+          if (!geminiKey) {
+            openSettings();
+            throw new Error('Masukkan Google AI Studio API Key di menu API Key & Server terlebih dahulu.');
+          }
+
+          const model = document.getElementById('geminiModelSelect').value;
+          const voiceName = document.getElementById('voiceSelect').value || 'Kore';
+
+          let wavBlob = await synthesizeGeminiSingle(rawText, voiceName, model, geminiKey, stylePrompt, speed, targetSec);
+          if (autoTrim) {
+            wavBlob = await removeSilenceFromBlob(wavBlob);
+          }
+
+          const cleanPlain = rawText.replace(/\[jeda\s+[\d.]+d?\]/gi, ' ');
+          const durSec = await getBlobAudioDuration(wavBlob);
+          const srt = buildEstimatedSrt(cleanPlain, durSec);
+
+          await loadBlobAudio(wavBlob, 'wav', srt, rawText, speed, targetSec, false);
+          showToast(`Audio Gemini TTS (${voiceName}) berhasil dibuat!`, 'success');
+          return;
+        }
+
+        // 2. EDGE-TTS (LOCAL ENGINE)
+        if (engine === 'edge') {
+          if (!localEngineOnline) {
+            throw new Error('Edge-TTS butuh Local Engine (server.py) aktif. Atau pilih Google Gemini TTS / Web Speech API.');
+          }
+          const res = await fetch(`${serverUrl}/tts/edge`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text: applyPronunciationDict(rawText),
+              voice: document.getElementById('voiceSelect').value,
+              rate: edgeRate,
+              pitch: edgePitch,
+              volume: edgeVol,
+              output_format: fmt
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Gagal generate Edge-TTS.');
+          await loadBase64Audio(data.audio_base64, data.mime, fmt, data.srt, rawText, autoTrim);
+          showToast(data.warning || 'Berhasil generate audio Edge-TTS + Subtitle .SRT!', 'success');
+          return;
+        }
+
+        // 3. ELEVENLABS
+        if (engine === 'elevenlabs') {
+          if (!elevenKey) {
+            openSettings();
+            throw new Error('Masukkan ElevenLabs API Key di menu API Key & Server terlebih dahulu.');
+          }
+          const voiceId = document.getElementById('elVoiceId').value.trim();
+          const cleanText = applyPronunciationDict(rawText).replace(/\[jeda\s+[\d.]+d?\]/gi, '... ');
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+            method: 'POST',
+            headers: {
+              'xi-api-key': elevenKey,
+              'Content-Type': 'application/json',
+              'Accept': 'audio/mpeg'
+            },
+            body: JSON.stringify({
+              text: cleanText,
+              model_id: document.getElementById('elModel').value,
+              voice_settings: {
+                stability: parseFloat(document.getElementById('elStability').value),
+                similarity_boost: parseFloat(document.getElementById('elSimilarity').value),
+                style: parseFloat(document.getElementById('elStyle').value)
+              }
+            })
+          });
+          if (!res.ok) throw new Error(`ElevenLabs Error: ${await res.text()}`);
+          let blob = await res.blob();
+          let extOut = 'mp3';
+          if (autoTrim) {
+            blob = await removeSilenceFromBlob(blob);
+            extOut = 'wav';
+          }
+          const durSec = await getBlobAudioDuration(blob);
+          const srt = buildEstimatedSrt(cleanText, durSec);
+          await loadBlobAudio(blob, extOut, srt, rawText, speed, targetSec, false);
+          showToast('Audio ElevenLabs berhasil dibuat!', 'success');
+          return;
+        }
+
+        // 4. OPENAI TTS
+        if (engine === 'openai') {
+          if (!openaiKey) {
+            openSettings();
+            throw new Error('Masukkan OpenAI API Key di menu API Key & Server terlebih dahulu.');
+          }
+          const cleanText = applyPronunciationDict(rawText).replace(/\[jeda\s+[\d.]+d?\]/gi, '... ');
+          const res = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${openaiKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'tts-1-hd',
+              voice: document.getElementById('voiceSelect').value,
+              input: cleanText,
+              speed: Math.min(4, Math.max(0.25, speed))
+            })
+          });
+          if (!res.ok) throw new Error(`OpenAI Error: ${await res.text()}`);
+          let blob = await res.blob();
+          let extOut = 'mp3';
+          if (autoTrim) {
+            blob = await removeSilenceFromBlob(blob);
+            extOut = 'wav';
+          }
+          const durSec = await getBlobAudioDuration(blob);
+          const srt = buildEstimatedSrt(cleanText, durSec);
+          await loadBlobAudio(blob, extOut, srt, rawText, speed, targetSec, false);
+          showToast('Audio OpenAI TTS berhasil dibuat!', 'success');
+          return;
+        }
+
+        // 5. WEB SPEECH API (OFFLINE / DIRECT BROWSER)
+        if (engine === 'webspeech') {
+          if (!('speechSynthesis' in window)) {
+            throw new Error('Browser ini tidak mendukung Web Speech API.');
+          }
+          window.speechSynthesis.cancel();
+          const cleanText = applyPronunciationDict(rawText).replace(/\[jeda\s+[\d.]+d?\]/gi, ', ');
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          const selectedName = document.getElementById('voiceSelect').value;
+          const found = webVoices.find(v => v.name === selectedName);
+          if (found) utter.voice = found;
+
+          let effectiveRate = speed;
+          if (targetSec > 0) {
+            const words = cleanText.split(/\s+/).filter(Boolean).length;
+            const naturalSec = words / 2.3;
+            if (naturalSec > 0) {
+              effectiveRate = Math.min(2.0, Math.max(0.5, naturalSec / targetSec));
+            }
+          }
+
+          utter.rate = effectiveRate;
+          utter.pitch = Math.max(0.5, Math.min(2, 1 + pitch / 20));
+          utter.volume = Math.min(1, vol / 100);
+
+          const stopBtn = document.getElementById('stopWebSpeechBtn');
+          stopBtn.classList.remove('hidden');
+          utter.onend = () => stopBtn.classList.add('hidden');
+          utter.onerror = () => stopBtn.classList.add('hidden');
+
+          window.speechSynthesis.speak(utter);
+          showToast('Memutar suara via Web Speech API (Mode Langsung). Untuk download WAV/ZIP & suara AI pro, pilih Google AI Studio (Gemini TTS).', 'info', 5500);
+        }
+      } catch (err) {
+        showToast(err.message || 'Terjadi kesalahan saat memproses audio.', 'error', 5500);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = currentMode === 'batch' ? 'Generate Semua Adegan' : 'Generate Suara';
+      }
+    }
+
+    function stopWebSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById('stopWebSpeechBtn').classList.add('hidden');
+    }
+
+    async function getBlobAudioDuration(blob) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        const decoded = await ac.decodeAudioData(buf);
+        const dur = decoded.duration;
+        ac.close();
+        return dur;
+      } catch {
+        return 0;
+      }
+    }
+
+    // =========================================================================
+    // AUDIO LOADING, TARGET DURATION CALIBRATION & WAVEFORM
+    // =========================================================================
+    async function loadBase64Audio(b64, mime, ext, srt, label, autoTrim = false) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const blob = new Blob([arr], { type: mime });
+      await loadBlobAudio(blob, ext, srt, label, 1.0, 0, autoTrim);
+    }
+
+    async function loadBlobAudio(blob, ext, srt, label, userSpeed = 1.0, targetSec = 0, autoTrim = false) {
+      let finalBlob = blob;
+      let finalExt = ext;
+
+      if (autoTrim) {
+        finalBlob = await removeSilenceFromBlob(blob);
+        finalExt = 'wav';
+      }
+
+      if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+      currentAudioBlob = finalBlob;
+      currentAudioUrl = URL.createObjectURL(finalBlob);
+      currentExt = finalExt;
+      currentSrt = srt || '';
+      currentScriptLabel = label;
+
+      audioEl.src = currentAudioUrl;
+
+      audioEl.onloadedmetadata = () => {
+        if (targetSec > 0 && audioEl.duration > 0) {
+          const calibratedRate = Math.min(1.8, Math.max(0.65, audioEl.duration / targetSec));
+          audioEl.playbackRate = calibratedRate;
+        } else {
+          audioEl.playbackRate = userSpeed;
+        }
+      };
+
+      document.getElementById('playPauseBtn').disabled = false;
+      document.getElementById('trimSilenceBtn').disabled = false;
+      document.getElementById('dlAudioBtn').disabled = false;
+      document.getElementById('dlSrtBtn').disabled = !currentSrt;
+      document.getElementById('dlProdPackBtn').disabled = false;
+
+      const srtSec = document.getElementById('srtSection');
+      if (currentSrt) {
+        srtSec.classList.remove('hidden');
+        document.getElementById('srtPreview').textContent = currentSrt;
+      } else {
+        srtSec.classList.add('hidden');
+      }
+
+      sessionHistory.unshift({
+        label: label.slice(0, 42),
+        url: URL.createObjectURL(finalBlob),
+        blob: finalBlob,
+        ext: finalExt,
+        srt: currentSrt,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (sessionHistory.length > 10) sessionHistory.pop();
+      renderHistory();
+
+      await buildWaveform(finalBlob);
+      audioEl.play().catch(() => {});
+    }
+
+    function resizeCanvas() {
+      const rect = waveWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    async function buildWaveform(blob) {
+      try {
+        const arrayBuf = await blob.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        const decoded = await audioCtx.decodeAudioData(arrayBuf);
+        const raw = decoded.getChannelData(0);
+        const bars = 85;
+        const blockSize = Math.floor(raw.length / bars);
+        waveformPeaks = [];
+        for (let i = 0; i < bars; i++) {
+          let sum = 0;
+          for (let j = 0; j < blockSize; j++) {
+            sum += Math.abs(raw[i * blockSize + j]);
+          }
+          waveformPeaks.push(sum / blockSize);
+        }
+        const maxVal = Math.max(...waveformPeaks, 0.01);
+        waveformPeaks = waveformPeaks.map(v => v / maxVal);
+        audioCtx.close();
+        drawWaveform();
+      } catch {
+        waveformPeaks = [];
+        drawWaveform();
+      }
+    }
+
+    function drawWaveform() {
+      const w = waveWrapper.clientWidth;
+      const h = waveWrapper.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!waveformPeaks.length) {
+        ctx.fillStyle = '#525252';
+        ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Waveform interaktif akan tampil di sini setelah audio dibuat', w / 2, h / 2);
+        return;
+      }
+
+      const progress = audioEl.duration ? audioEl.currentTime / audioEl.duration : 0;
+      const barW = w / waveformPeaks.length;
+
+      waveformPeaks.forEach((p, idx) => {
+        const barH = Math.max(6, p * (h - 18));
+        const x = idx * barW;
+        const y = (h - barH) / 2;
+        const isPlayed = (idx / waveformPeaks.length) <= progress;
+
+        ctx.fillStyle = isPlayed ? '#FFD600' : '#D6F5F3';
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.roundRect(x + 1.5, y, Math.max(3, barW - 3), barH, 3);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    waveWrapper.addEventListener('click', (e) => {
+      if (!audioEl.duration) return;
+      const rect = waveWrapper.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audioEl.currentTime = ratio * audioEl.duration;
+      drawWaveform();
+    });
+
+    audioEl.addEventListener('timeupdate', () => {
+      drawWaveform();
+      document.getElementById('timecode').textContent = `${fmtSec(audioEl.currentTime)} / ${fmtSec(audioEl.duration || 0)}`;
+    });
+    audioEl.addEventListener('play', () => (document.getElementById('playPauseBtn').textContent = 'Pause'));
+    audioEl.addEventListener('pause', () => (document.getElementById('playPauseBtn').textContent = 'Play'));
+    audioEl.addEventListener('ended', () => (document.getElementById('playPauseBtn').textContent = 'Play'));
+
+    function togglePlay() {
+      if (!audioEl.src) return;
+      audioEl.paused ? audioEl.play() : audioEl.pause();
+    }
+
+    function seekOffset(sec) {
+      if (!audioEl.duration) return;
+      audioEl.currentTime = Math.max(0, Math.min(audioEl.duration, audioEl.currentTime + sec));
+    }
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60);
+      const r = Math.floor(s % 60);
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // DOWNLOAD AUDIO, SRT & PRODUCTION PACKAGE (.ZIP)
+    // =========================================================================
+    function downloadAudio() {
+      if (!currentAudioBlob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(currentAudioBlob);
+      a.download = `SR_TeksToVoice_${Date.now()}.${currentExt}`;
+      a.click();
+    }
+
+    function downloadSrt() {
+      if (!currentSrt) return;
+      const blob = new Blob([currentSrt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SR_TeksToVoice_${Date.now()}.srt`;
+      a.click();
+    }
+
+    async function downloadProductionPackage() {
+      if (!currentAudioBlob) return;
+      const enc = new TextEncoder();
+      const audioAb = await currentAudioBlob.arrayBuffer();
+      const ts = Date.now();
+      const files = [
+        { name: `audio_master_${ts}.${currentExt}`, data: new Uint8Array(audioAb) }
+      ];
+      if (currentSrt) {
+        files.push({ name: `subtitle_${ts}.srt`, data: enc.encode(currentSrt) });
+      }
+      const scriptDoc = [
+        '=== {SR} TeksToVoice PRO — PRODUCTION PACKAGE ===',
+        `Waktu Export: ${new Date().toLocaleString('id-ID')}`,
+        `Engine: ${document.getElementById('engineSelect').value}`,
+        `Karakter: ${document.getElementById('voiceSelect').value}`,
+        `Gaya Bicara: ${document.getElementById('stylePromptInput').value || '-'}`,
+        '',
+        '--- NASKAH ---',
+        currentScriptLabel
+      ].join('\n');
+      files.push({ name: `naskah_produksi_${ts}.txt`, data: enc.encode(scriptDoc) });
+
+      const zipBlob = buildZipBlob(files);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = `SR_TeksToVoice_PaketProduksi_${ts}.zip`;
+      a.click();
+      showToast('Paket Produksi (.ZIP berisi Audio + .SRT + Naskah) berhasil diunduh!', 'success');
+    }
+
+    // Pure Zero-Dependency Store-Mode ZIP Archive Builder (with CRC32)
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[i] = c;
+      }
+      return table;
+    })();
+
+    function crc32(uint8) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < uint8.length; i++) {
+        crc = crcTable[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const localChunks = [];
+      const centralChunks = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const sum = crc32(data);
+
+        // Local file header (30 bytes + name)
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+        lv.setUint16(8, 0, true); // Store (no compression)
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, sum, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        localChunks.push(new Uint8Array(lh), data);
+
+        // Central directory header (46 bytes + name)
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, sum, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        centralChunks.push(new Uint8Array(ch));
+        offset += lh.byteLength + data.length;
+      }
+
+      const centralStart = offset;
+      let centralSize = 0;
+      for (const c of centralChunks) centralSize += c.length;
+
+      // End of central directory (22 bytes)
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, centralStart, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localChunks, ...centralChunks, new Uint8Array(eocd)], { type: 'application/zip' });
+    }
+
+    // =========================================================================
+    // PRESETS
+    // =========================================================================
+    function getPresets() {
+      try {
+        return JSON.parse(localStorage.getItem('sr_tv_presets') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function loadPresets() {
+      const sel = document.getElementById('presetSelect');
+      const list = getPresets();
+      sel.innerHTML = `<option value="">-- Pilih Preset --</option>`;
+      list.forEach((p, idx) => sel.add(new Option(p.name, idx)));
+    }
+
+    function togglePresetInput(forceState) {
+      const box = document.getElementById('presetSaveBox');
+      const show = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      if (show) {
+        const inp = document.getElementById('presetNameInput');
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    function confirmSavePreset() {
+      const name = document.getElementById('presetNameInput').value.trim();
+      if (!name) return;
+      const list = getPresets();
+      list.push({
+        name,
+        engine: document.getElementById('engineSelect').value,
+        geminiModel: document.getElementById('geminiModelSelect').value,
+        voice: document.getElementById('voiceSelect').value,
+        elVoiceId: document.getElementById('elVoiceId').value,
+        stylePrompt: document.getElementById('stylePromptInput').value,
+        targetSec: document.getElementById('targetDurationInput').value,
+        speed: document.getElementById('speedSlider').value,
+        pitch: document.getElementById('pitchSlider').value,
+        vol: document.getElementById('volSlider').value
+      });
+      localStorage.setItem('sr_tv_presets', JSON.stringify(list));
+      loadPresets();
+      togglePresetInput(false);
+      showToast(`Preset "${name}" berhasil disimpan.`, 'success');
+    }
+
+    function applyPreset() {
+      const idx = document.getElementById('presetSelect').value;
+      if (idx === '') return;
+      const p = getPresets()[idx];
+      if (!p) return;
+
+      userManuallySelectedEngine = true;
+      document.getElementById('engineSelect').value = p.engine;
+      onEngineChange(false);
+
+      if (p.geminiModel) document.getElementById('geminiModelSelect').value = p.geminiModel;
+      if (p.voice) document.getElementById('voiceSelect').value = p.voice;
+      if (p.elVoiceId) document.getElementById('elVoiceId').value = p.elVoiceId;
+      if (p.stylePrompt !== undefined) document.getElementById('stylePromptInput').value = p.stylePrompt;
+      if (p.targetSec !== undefined) document.getElementById('targetDurationInput').value = p.targetSec;
+
+      document.getElementById('speedSlider').value = p.speed;
+      document.getElementById('pitchSlider').value = p.pitch;
+      document.getElementById('volSlider').value = p.vol;
+
+      document.getElementById('speedVal').textContent = parseFloat(p.speed).toFixed(2) + 'x';
+      document.getElementById('pitchVal').textContent = (p.pitch > 0 ? '+' : '') + p.pitch + ' Hz';
+      document.getElementById('volVal').textContent = p.vol + '%';
+      updateStats();
+    }
+
+    function deletePreset() {
+      const idx = document.getElementById('presetSelect').value;
+      if (idx === '') return;
+      const list = getPresets();
+      list.splice(idx, 1);
+      localStorage.setItem('sr_tv_presets', JSON.stringify(list));
+      loadPresets();
+      showToast('Preset dihapus.', 'info', 2500);
+    }
+
+    // =========================================================================
+    // SESSION HISTORY
+    // =========================================================================
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      if (!sessionHistory.length) {
+        el.innerHTML = 'Belum ada audio yang di-generate.';
+        return;
+      }
+      el.innerHTML = sessionHistory
+        .map(
+          (item, i) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 nb-mint-box">
+          <div class="min-w-0">
+            <div class="font-extrabold text-ink truncate" title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</div>
+            <div class="text-[11px] font-bold text-muted">${item.time} • .${item.ext.toUpperCase()}</div>
+          </div>
+          <button onclick="replayHistory(${i})" class="nb-btn bg-sun text-ink shrink-0 px-3 py-1 text-xs">
+            Putar
+          </button>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    async function replayHistory(idx) {
+      const item = sessionHistory[idx];
+      if (!item) return;
+      currentAudioBlob = item.blob;
+      currentExt = item.ext;
+      currentSrt = item.srt;
+      audioEl.src = item.url;
+      document.getElementById('playPauseBtn').disabled = false;
+      document.getElementById('trimSilenceBtn').disabled = false;
+      document.getElementById('dlAudioBtn').disabled = false;
+      document.getElementById('dlSrtBtn').disabled = !item.srt;
+      document.getElementById('dlProdPackBtn').disabled = false;
+      await buildWaveform(item.blob);
+      audioEl.play().catch(() => {});
+    }
+
+    function clearHistory() {
+      sessionHistory = [];
+      renderHistory();
+    }
+
+    // =========================================================================
+    // SETTINGS MODAL
+    // =========================================================================
+    function openSettings() {
+      const cfg = getConfig();
+      document.getElementById('cfgGeminiKey').value = cfg.geminiKey;
+      document.getElementById('cfgElevenKey').value = cfg.elevenKey;
+      document.getElementById('cfgOpenAiKey').value = cfg.openaiKey;
+      document.getElementById('cfgServerUrl').value = cfg.serverUrl;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const gKey = document.getElementById('cfgGeminiKey').value.trim();
+      localStorage.setItem('sr_tv_gemini_key', gKey);
+      localStorage.setItem('sr_tv_eleven_key', document.getElementById('cfgElevenKey').value.trim());
+      localStorage.setItem('sr_tv_openai_key', document.getElementById('cfgOpenAiKey').value.trim());
+      localStorage.setItem('sr_tv_server_url', document.getElementById('cfgServerUrl').value.trim() || 'http://127.0.0.1:8000');
+
+      if (gKey && !userManuallySelectedEngine) {
+        document.getElementById('engineSelect').value = 'gemini';
+        onEngineChange(false);
+      }
+
+      closeSettings();
+      checkLocalEngine(true);
+      showToast('Konfigurasi API & Server berhasil disimpan!', 'success');
+    }
+  </script>
+</body>
+</html>
